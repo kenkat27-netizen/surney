@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NEVERLAND Bakery Cafe - 餐會調查</title>
+    <style>
+        :root {
+            --primary-color: #2c3e50;
+            --accent-color: #e67e22;
+            --bg-color: #f4f7f6;
+            --card-bg: #ffffff;
+        }
+        body { 
+            font-family: 'Helvetica Neue', Arial, 'Microsoft JhengHei', sans-serif; 
+            background-color: var(--bg-color); 
+            color: #333; 
+            margin: 0; 
+            padding: 20px; 
+        }
+        .container { 
+            max-width: 900px; 
+            margin: 0 auto; 
+            background: var(--card-bg); 
+            padding: 40px; 
+            border-radius: 12px; 
+            box-shadow: 0 10px 30px rgba(0,0,0,0.08); 
+        }
+        h1 { 
+            text-align: center; 
+            color: var(--primary-color); 
+            font-size: 2.2em;
+            margin-bottom: 10px;
+        }
+        .event-info { 
+            background: #fff3cd; 
+            border-left: 5px solid #ffc107;
+            padding: 15px 20px; 
+            border-radius: 5px; 
+            margin-bottom: 30px; 
+            font-size: 1.1em; 
+            line-height: 1.6;
+        }
+        .form-group { margin-bottom: 25px; }
+        label.section-title { 
+            display: block; 
+            font-weight: bold; 
+            margin-bottom: 10px; 
+            font-size: 1.2em;
+            color: var(--primary-color);
+        }
+        input[type="text"], select { 
+            width: 100%; 
+            padding: 12px; 
+            border: 1px solid #ddd; 
+            border-radius: 6px; 
+            font-size: 1em;
+            box-sizing: border-box; 
+        }
+        h2 { 
+            border-bottom: 2px solid var(--primary-color); 
+            padding-bottom: 8px; 
+            margin-top: 40px; 
+            color: var(--primary-color);
+        }
+        .menu-grid { 
+            display: grid; 
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); 
+            gap: 25px; 
+            margin-top: 20px;
+        }
+        .menu-item { 
+            border: 1px solid #eee; 
+            border-radius: 10px; 
+            padding: 20px 15px; 
+            text-align: center; 
+            transition: all 0.3s ease; 
+            background: #fff; 
+            cursor: pointer; 
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+        .menu-item:hover { 
+            transform: translateY(-5px); 
+            box-shadow: 0 8px 20px rgba(0,0,0,0.1); 
+            border-color: var(--accent-color); 
+        }
+        .dish-name {
+            font-weight: bold;
+            font-size: 1.1em;
+            margin-bottom: 10px;
+        }
+        .price { 
+            color: var(--accent-color); 
+            font-weight: bold; 
+            font-size: 1.3em; 
+            margin: 10px 0 15px 0; 
+        }
+        .set-meal-section, .drink-section { 
+            background: #eafaf1; 
+            padding: 20px; 
+            border-radius: 10px; 
+            margin-top: 30px; 
+            border: 1px solid #c3e6cb;
+        }
+        .drink-section {
+            background: #fdf5e6;
+            border-color: #fbe0c1;
+        }
+        .set-meal-label {
+            display: flex;
+            align-items: center;
+            font-size: 1.1em;
+            margin-bottom: 10px;
+            cursor: pointer;
+        }
+        input[type="radio"], input[type="checkbox"] { 
+            transform: scale(1.3); 
+            margin-right: 10px; 
+            cursor: pointer;
+        }
+        .btn-submit { 
+            color: white; 
+            background: var(--accent-color);
+            border: none; 
+            padding: 15px 20px; 
+            font-size: 1.2em; 
+            border-radius: 8px; 
+            cursor: pointer; 
+            width: 100%; 
+            margin-top: 25px; 
+            transition: background 0.3s;
+            font-weight: bold;
+        }
+        .btn-submit:hover { background: #d35400; }
+        .btn-submit:disabled { background: #ccc; cursor: not-allowed; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>NEVERLAND Bakery Cafe</h1>
+    <h2 style="text-align: center; border: none; margin-top: 0; padding-bottom: 20px;">🍴 餐會調查表 🍴</h2>
+    
+    <div class="event-info">
+        <strong>📅 時間：</strong>115年7月29日（三）中午 12:00<br>
+        <strong>📍 地點：</strong>NEVERLAND Bakery Cafe (內用須加10%服務費，每人低消150元)
+    </div>
+
+    <form id="orderForm">
+        <div class="form-group">
+            <label class="section-title" for="userName">1. 您的姓名：</label>
+            <input type="text" id="userName" required placeholder="請輸入您的真實姓名以便統計">
+        </div>
+
+        <div id="menuContainer"></div>
+
+        <div class="set-meal-section">
+            <label class="section-title">3. 升級套餐 (可複選)：</label>
+            <label class="set-meal-label"><input type="checkbox" name="setMeal" value="39" data-name="+39 沙拉"> +$39 今日沙拉(小) 或 馬鈴薯沙拉</label>
+            <label class="set-meal-label"><input type="checkbox" name="setMeal" value="79" data-name="+79 例湯"> +$79 今日例湯</label>
+            <label class="set-meal-label"><input type="checkbox" name="setMeal" value="99" id="drinkSetCheckbox" data-name="+99 飲料"> +$99 飲料任選 (不限金額)</label>
+        </div>
+
+        <div class="drink-section">
+            <label class="section-title" for="drinkSelect">4. 飲料選擇 (單點 / 套餐選擇)：</label>
+            <p style="font-size: 0.95em; color: #d35400; margin-top: 0; margin-bottom: 15px;">
+                💡 <strong>提示：</strong>若上方有勾選「+$99 飲料任選」，此處選擇的飲料不會額外加價；若未勾選套餐則以單點原價計算。
+            </p>
+            <select id="drinkSelect" style="margin-bottom: 15px;">
+                <option value="" data-price="0">無 / 不須飲料</option>
+            </select>
+            
+            <select id="drinkTemp">
+                <option value="">-- 冰熱選擇 (若為固定冷飲/熱飲則免選) --</option>
+                <option value="熱">熱</option>
+                <option value="正常冰">正常冰</option>
+                <option value="少冰">少冰</option>
+                <option value="去冰">去冰</option>
+            </select>
+        </div>
+
+        <button type="submit" class="btn-submit">確認送出點餐</button>
+    </form>
+</div>
+
+<script>
+    // --- 1. 主餐與飲料資料載入區 ---
+    const menuData = [
+        { category: "2. 主餐選擇：沙拉 (Salad)", items: [
+            { name: "今日沙拉(小)", price: 55 },
+            { name: "馬鈴薯沙拉", price: 70 },
+            { name: "凱撒沙拉", price: 200 },
+            { name: "香草雞腿排凱撒沙拉", price: 320 },
+            { name: "煙燻鮭魚沙拉", price: 350 }
+        ]},
+        { category: "2. 主餐選擇：義大利麵 (Pasta)", items: [
+            { name: "明太子奶油燻鮭魚義大利麵", price: 330 },
+            { name: "香蒜辣椒雞肉起司義大利麵", price: 330 },
+            { name: "西西里香料烤雞腿排義大利麵", price: 360 },
+            { name: "紫蘇蒜香辣味海鮮義大利麵", price: 390 },
+            { name: "綠蓉蛤蜊義大利麵", price: 300 },
+            { name: "義式牛肉丸肉醬義大利麵", price: 330 },
+            { name: "蒜香骰子牛義大利麵", price: 380 },
+            { name: "松露奶油義大利麵", price: 300 }
+        ]},
+        { category: "2. 主餐選擇：異國料理與炒飯 (Exotic Cuisine)", items: [
+            { name: "托斯卡尼紅酒燉牛頰肉飯", price: 370 },
+            { name: "海膽醬干貝燉飯", price: 500 },
+            { name: "翡翠蝦仁蛋炒飯", price: 280 },
+            { name: "鮭魚炒飯", price: 300 },
+            { name: "青椒牛肉炒飯", price: 300 }
+        ]}
+    ];
+
+    const drinksData = [
+        { group: "咖啡 COFFEE", items: [
+            { name: "義式濃縮 (熱)", price: 80 }, { name: "美式咖啡 (熱/冰)", price: 120 }, { name: "卡布奇諾 (熱/冰)", price: 130 }, { name: "拿鐵 (熱/冰)", price: 130 }, { name: "抹茶咖啡拿鐵 (熱/冰)", price: 140 }, { name: "摩卡拿鐵 (熱/冰)", price: 140 }, { name: "榛果拿鐵 (熱/冰)", price: 150 }, { name: "焦糖瑪奇朵 (熱/冰)", price: 150 }
+        ]},
+        { group: "冰沙 SMOOTHIE", items: [
+            { name: "OREO 牛奶冰沙", price: 180 }, { name: "芒果冰沙", price: 180 }, { name: "抹茶牛奶冰沙", price: 180 }
+        ]},
+        { group: "果汁 JUICE", items: [
+            { name: "主廚特製酸梅汁", price: 120 }, { name: "香蕉牛奶", price: 180 }, { name: "特調奇異果汁", price: 180 }
+        ]},
+        { group: "茶飲 TEA", items: [
+            { name: "紅豆棗抹茶 (熱)", price: 130 }, { name: "頂級阿薩姆紅茶 (熱/冰)", price: 130 }, { name: "檸檬果萊姆茶 (熱)", price: 150 }, { name: "蜜香紅烏龍茶 (熱)", price: 150 }, { name: "黃金蕎麥茶*無咖啡因 (熱)", price: 150 }, { name: "鮮奶茶 (熱/冰)", price: 160 }, { name: "黃金蜂蜜柚子茶 (熱/冰)", price: 160 }, { name: "熱帶鮮果茶 (熱/冰)", price: 180 }
+        ]},
+        { group: "港式茶飲 HONG KONG STYLE TEA", items: [
+            { name: "凍檸茶 (熱/冰)", price: 130 }, { name: "絲襪奶茶 (熱/冰)", price: 150 }, { name: "鴛鴦奶茶 (熱/冰)", price: 160 }
+        ]},
+        { group: "氣泡飲料 SODA DRINKS", items: [
+            { name: "雪碧汽水", price: 100 }, { name: "可口可樂", price: 100 }
+        ]}
+    ];
+
+    // 動態載入主餐選項
+    const menuContainer = document.getElementById('menuContainer');
+    menuData.forEach(cat => {
+        let section = document.createElement('div');
+        section.innerHTML = `<h2>${cat.category}</h2>`;
+        let grid = document.createElement('div');
+        grid.className = 'menu-grid';
+        
+        cat.items.forEach(item => {
+            let div = document.createElement('div');
+            div.className = 'menu-item';
+            div.innerHTML = `
+                <label style="cursor: pointer; display: block; width: 100%; height: 100%;">
+                    <div class="dish-name">${item.name}</div>
+                    <div class="price">$${item.price}</div>
+                    <input type="radio" name="mainDish" value="${item.price}" data-name="${item.name}" required>
+                    <span>選擇此餐點</span>
+                </label>
+            `;
+            grid.appendChild(div);
+        });
+        section.appendChild(grid);
+        menuContainer.appendChild(section);
+    });
+
+    // 動態載入飲料選項
+    const drinkSelect = document.getElementById('drinkSelect');
+    drinksData.forEach(group => {
+        let optgroup = document.createElement('optgroup');
+        optgroup.label = group.group;
+        group.items.forEach(item => {
+            let option = document.createElement('option');
+            option.value = item.name;
+            option.dataset.price = item.price;
+            option.textContent = `${item.name} ($${item.price})`;
+            optgroup.appendChild(option);
+        });
+        drinkSelect.appendChild(optgroup);
+    });
+
+
+    // --- 2. 處理表單送出邏輯 (串接 Google Sheets) ---
+    document.getElementById('orderForm').addEventListener('submit', function(e) {
+        e.preventDefault();
+        
+        // https://script.google.com/macros/s/AKfycbyX-hzBp3NWBl8vCW_TGapkT_Z41jnPXvDFCgJBu93H_dvRlWYe751KMeb5e5OhsCmCMQ/exec
+        const GOOGLE_SCRIPT_URL = "請把剛剛複製的網頁應用程式網址貼在這裡"; 
+        
+        const submitBtn = document.querySelector('.btn-submit');
+        submitBtn.textContent = "資料傳送中，請稍候...";
+        submitBtn.disabled = true;
+
+        const name = document.getElementById('userName').value;
+        const mainDishEl = document.querySelector('input[name="mainDish"]:checked');
+        const setMeals = document.querySelectorAll('input[name="setMeal"]:checked');
+        const hasDrinkSet = document.getElementById('drinkSetCheckbox').checked;
+        
+        let mainDishName = mainDishEl.getAttribute('data-name');
+        let totalPrice = parseInt(mainDishEl.value);
+        let setMealNames = [];
+
+        setMeals.forEach(meal => {
+            totalPrice += parseInt(meal.value);
+            setMealNames.push(meal.getAttribute('data-name'));
+        });
+
+        const drinkEl = document.getElementById('drinkSelect');
+        const drinkTemp = document.getElementById('drinkTemp').value;
+        let drinkName = drinkEl.value;
+        let drinkPrice = drinkEl.selectedIndex > 0 ? parseInt(drinkEl.options[drinkEl.selectedIndex].dataset.price) : 0;
+
+        if (drinkName) {
+            let fullDrinkName = drinkTemp ? `${drinkName} - ${drinkTemp}` : drinkName;
+            if (hasDrinkSet) {
+                setMealNames.push(`[套餐飲料: ${fullDrinkName}]`);
+            } else {
+                totalPrice += drinkPrice;
+                setMealNames.push(`[單點飲料: ${fullDrinkName} (+$${drinkPrice})]`);
+            }
+        } else if (hasDrinkSet) {
+            alert('⚠️ 您勾選了「+$99 飲料任選」，請記得在下方挑選一杯飲料喔！');
+            submitBtn.textContent = "確認送出點餐";
+            submitBtn.disabled = false;
+            return;
+        }
+
+        // 打包資料
+        const orderData = {
+            name: name,
+            main: mainDishName,
+            sets: setMealNames.length > 0 ? setMealNames.join('、') : "無",
+            total: totalPrice,
+            grandTotal: Math.ceil(totalPrice * 1.1)
+        };
+
+        // 傳送資料到 Google Sheets
+        fetch(GOOGLE_SCRIPT_URL, {
+            method: 'POST',
+            body: JSON.stringify(orderData) 
+        })
+        .then(response => response.json())
+        .then(result => {
+            if (result.result === "success") {
+                alert('✅ 點餐成功！資料已自動匯入 Google 試算表。');
+                document.getElementById('orderForm').reset();
+            } else {
+                alert('❌ 儲存失敗，請聯繫主辦人檢查試算表設定。');
+            }
+        })
+        .catch(error => {
+            alert('❌ 發生網路錯誤，請確保網路連線正常。');
+        })
+        .finally(() => {
+            submitBtn.textContent = "確認送出點餐";
+            submitBtn.disabled = false;
+        });
+    });
+</script>
+
+</body>
+</html>
